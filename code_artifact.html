@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동대문엽기떡볶이 구월점 · 발주 · 레시피 · 운영내규</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .ops-canvas-bg {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 12% 0%, rgba(220, 38, 38, 0.08) 0px, transparent 48%),
+        radial-gradient(at 90% 8%, rgba(245, 158, 11, 0.08) 0px, transparent 45%),
+        linear-gradient(to bottom, #e2e8f0 0%, #f8fafc 28%, #e2e8f0 100%);
+    }
+    .ops-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .ops-card:hover {
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
+    }
+  </style>
+</head>
+<body class="ops-canvas-bg text-slate-900 min-h-screen flex justify-center selection:bg-red-100 selection:text-red-900">
+  <div id="app" class="w-full max-w-3xl min-h-screen bg-slate-50/95 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/10 flex flex-col relative pb-32">
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-gradient-to-br from-red-800 via-red-600 to-rose-600 text-white px-4 sm:px-6 pt-4 pb-3.5 shadow-lg border-b border-red-900/20">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-amber-300 ring-4 ring-amber-300/25"></span>
+            <p class="text-[11px] font-bold tracking-wider uppercase text-red-100">동대문엽기떡볶이 · 구월점</p>
+            <span class="hidden sm:inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 text-amber-200 border border-white/10">
+              OPS MANUAL
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate mt-0.5">
+            매장 발주 · 레시피 · 운영내규
+          </h1>
+        </div>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-xs font-extrabold border border-white/25 backdrop-blur-xs transition shrink-0"
+        >
+          입력 초기화
+        </button>
+      </div>
+
+      <!-- 메인 3탭 -->
+      <nav aria-label="주요 메뉴 탭" class="mt-3.5 grid grid-cols-3 gap-1.5 bg-red-900/35 p-1 rounded-2xl border border-white/15">
+        <button
+          id="tabBtnOrder"
+          type="button"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-red-700 shadow-sm"
+        >
+          발주 계산
+        </button>
+        <button
+          id="tabBtnRecipe"
+          type="button"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-red-100 hover:bg-white/10"
+        >
+          표준 레시피
+        </button>
+        <button
+          id="tabBtnRules"
+          type="button"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-red-100 hover:bg-white/10"
+        >
+          구월점 내규
+        </button>
+      </nav>
+    </header>
+
+    <!-- 동적 본문 영역 -->
+    <main id="mainContent" class="flex-1 p-3.5 sm:p-5 space-y-4"></main>
+
+    <!-- 토스트 / 안내 메시지 박스 (alert 대체) -->
+    <div
+      id="toastBox"
+      role="status"
+      aria-live="polite"
+      class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 text-center backdrop-blur-xs"
+    ></div>
+
+    <!-- 하단 발주 요약 및 복사 바 -->
+    <footer
+      id="orderFooter"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-3.5 sm:px-6 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)]"
+    >
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5 min-w-0">
+            <span class="shrink-0">발주 대상 <span id="footerItemCount" class="text-slate-900 font-extrabold">0</span>개</span>
+            <span class="text-slate-300 shrink-0">•</span>
+            <span class="text-slate-500 font-semibold truncate min-w-0" id="footerTierBadge"></span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-red-600 tracking-tight mt-0.5">
+            총 발주 <span id="footerTotalQty">0</span>단위
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="openOrderSheetBtn"
+            type="button"
+            class="px-3 sm:px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs sm:text-sm font-extrabold border border-slate-200 transition whitespace-nowrap"
+          >
+            목록 보기
+          </button>
+          <button
+            id="copyOrderBtn"
+            type="button"
+            class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-red-600/20 transition whitespace-nowrap"
+          >
+            발주서 복사
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 발주 목록 미리보기 모달 -->
+    <div
+      id="orderModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="orderModalTitle"
+      class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4"
+    >
+      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[84vh] flex flex-col border border-slate-200">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2">
+          <div>
+            <h2 id="orderModalTitle" class="text-base font-extrabold">발주 예정 내역서</h2>
+            <p id="modalSubtitle" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+          <button
+            id="closeOrderModalBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition"
+          >
+            닫기
+          </button>
+        </div>
+        <div id="modalBody" class="p-4 overflow-y-auto space-y-2 text-sm flex-1 bg-slate-50/50"></div>
+        <div class="p-4 border-t border-slate-200 bg-white flex items-center justify-between gap-2">
+          <button
+            id="modalCopyBtn"
+            type="button"
+            class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-99 text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition"
+          >
+            텍스트 발주서 복사하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 구월점 운영 웹앱 상태 및 마스터 데이터
+     * - 분말류(착한맛/더착한맛, 마라로제 착한맛/오리지널, 로우 착한/오리지날, 2인스프 3종) 및 엽당(35g/30g)은 맛·규격별 개별 발주 가능하도록 분리
+     * - 쿨피스·단무지는 주문별 1개 제공 기준 반영
+     * - 메뉴별 지원 맛 목록을 명시하고, 미지원 맛 버튼은 disabled 처리
+     * - 구월점 운영 내규(별첨 1 핵심 4항목) 정리
+     */
+    const STORAGE_KEY = 'guwol_yupdduk_ops_v1';
+
+    // 일매출 구간 (실적기준: 401.8만 / 일300만 / 일400만 / 일500만 / 일600만)
+    const SALES_TIERS = [
+      { id: 'actual', label: '실적기준', dailyTarget: 4018000, mult: 1.0, desc: '실매출 일평균 기준(약 401.8만)' },
+      { id: '300', label: '일300만', dailyTarget: 3000000, mult: 0.75, desc: '목표 일매출 300만원(400만 기준 0.75x)' },
+      { id: '400', label: '일400만', dailyTarget: 4000000, mult: 1.0, desc: '목표 일매출 400만원(400만 기준 1.00x)' },
+      { id: '500', label: '일500만', dailyTarget: 5000000, mult: 1.25, desc: '목표 일매출 500만원(400만 기준 1.25x)' },
+      { id: '600', label: '일600만', dailyTarget: 6000000, mult: 1.5, desc: '목표 일매출 600만원(400만 기준 1.50x)' }
+    ];
+
+    // 메뉴판 기준 주요 메뉴 가격(원) - 메뉴 1개당 쿨피스 1개 제공 기준 산출용
+    const MENU_PRICES = [
+      { name: '엽기떡볶이', price: 14000, note: '반반/오뎅/분모자 +3,000원 · 로제/마라/마라로제 불가' },
+      { name: '로제떡볶이', price: 16000, note: '반반/오뎅/분모자 +3,000원' },
+      { name: '마라떡볶이', price: 16000, note: '떡볶이만 선택 가능' },
+      { name: '마라로제떡볶이', price: 18000, note: '떡볶이만 선택 가능' },
+      { name: '엽기닭볶음탕', price: 24000, note: '오리지널·착한맛 저당 선택 가능' },
+      { name: '2인 엽떡', price: 9000, note: '떡/오뎅 추가 불가 · 2인까지 주문 가능' },
+      { name: '실속 세트', price: 17500, note: '떡볶이 + 주먹김밥 + 모둠튀김(만두2+김말이1+야채튀김1)' },
+      { name: '베스트 세트', price: 20000, note: '떡볶이 + 주먹김밥 + 모둠튀김 + 중국당면' },
+      { name: '스페셜 세트', price: 25000, note: '떡볶이 + 주먹김밥 + 모둠튀김 + 중국당면 + 엽봉' },
+      { name: '숯불닭발세트', price: 18500, note: '숯불닭발메뉴 + 주먹김밥 + 계란찜(통뼈/무뼈 +1,000원)' },
+      { name: '국물닭발세트', price: 19500, note: '국물닭발메뉴 + 주먹김밥 + 계란찜(통뼈/무뼈 +1,000원)' },
+      { name: '숯불통뼈닭발 / 국물통뼈닭발', price: 15500, note: '숯불통뼈 15,000원 / 국물통뼈 16,000원' },
+      { name: '숯불무뼈닭발 / 국물무뼈닭발', price: 16500, note: '숯불무뼈 16,000원 / 국물무뼈 17,000원' }
+    ];
+
+    const COOLPIS_REF_MENU_PRICE = 16000; // 대표 평균 객단가 기준(16,000원)
+    const COOLPIS_PER_BOX = 28; // 쿨피스 1박스 = 28개 (메뉴 1개당 쿨피스 1개 제공)
+
+    // 계절별 평균 일매출(만원) 및 기준 대비 매출 지수
+    const SEASONS = [
+      { id: 'spring', icon: '🌸', label: '봄 (3~5월)', avgDailyManwon: 356.3, mult: 0.89 },
+      { id: 'summer', icon: '☀️', label: '여름 (6~8월)', avgDailyManwon: 361.4, mult: 0.90 },
+      { id: 'autumn', icon: '🍁', label: '가을 (9~11월)', avgDailyManwon: 426.3, mult: 1.06 },
+      { id: 'winter', icon: '❄️', label: '겨울 (12~2월)', avgDailyManwon: 418.4, mult: 1.04 }
+    ];
+
+    // 발주 커버 구간 (표준 커버 / 토요일 입고 커버 / 특수 커버)
+    const COVERAGE_MODES = [
+      { id: 'standard', label: '표준 커버(1.00x)', mult: 1.0, desc: '평일·일반 입고 기준' },
+      { id: 'saturday_peak', label: '토요일 입고 커버(1.20x)', mult: 1.2, desc: '주말 피크 대비 토요일 입고분 여유 반영' },
+      { id: 'special_peak', label: '특수 커버(1.35x)', mult: 1.35, desc: '명절·연휴·행사 등 특수 피크 대비' }
+    ];
+
+    // 초중고 방학 기간 수요 보정 옵션
+    const VACATION_MODES = [
+      { id: 'normal', label: '학기 중 기준(1.00x)', mult: 1.0, desc: '일반 학기 중 수요 기준' },
+      { id: 'vacation', label: '초중고 방학 기간(1.15x)', mult: 1.15, desc: '학생·가족 단위 수요 증가 반영' }
+    ];
+
+    const ORDER_ITEMS = [
+      // 떡·면·사리류
+      { code: 'T-01', category: '떡·면·사리', name: '핫시즈너 밀떡', pack: '1박스', unitLabel: '박스', baseDemand: 10.5, note: '정규 13회 평균 10.5박스 · 피크 대비 여유 확인' },
+      { code: 'T-02', category: '떡·면·사리', name: '핫시즈너 넓적이', pack: '7g/개 · 1박스', unitLabel: '박스', baseDemand: 2.8, note: '개당 7g 규격 · 개당 중량 오차 반영 20% 증량 적용' },
+      { code: 'T-03', category: '떡·면·사리', name: '핫시즈너 길죽이', pack: '9g/개 · 1박스', unitLabel: '박스', baseDemand: 3.8, note: '개당 9g 규격 · 개당 중량 오차 반영 20% 증량 적용' },
+      { code: 'T-04', category: '떡·면·사리', name: '중국당면', pack: '8g/개 · 1박스', unitLabel: '박스', baseDemand: 2.2, note: '개당 8g 규격 · 맛/메뉴별 별도 조리' },
+      { code: 'T-05', category: '떡·면·사리', name: '분모자', pack: '32g/개 · 1박스', unitLabel: '박스', baseDemand: 2.8, note: '개당 32g 규격 · 토핑·추가 수요 반영' },
+      { code: 'T-06', category: '떡·면·사리', name: '우동사리', pack: '1박스', unitLabel: '박스', baseDemand: 1.1, note: '추가 사리 및 메뉴 투입 기준' },
+      { code: 'T-07', category: '떡·면·사리', name: '당면', pack: '1박스', unitLabel: '박스', baseDemand: 1.0, note: '일반 당면 발주 기준' },
+
+      // 육류·토핑·튀김·단무지
+      { code: 'M-01', category: '육류·토핑·튀김', name: '치즈', pack: '1박스', unitLabel: '박스', baseDemand: 2.7, note: '치즈 토핑 및 메뉴 기준' },
+      { code: 'M-02', category: '육류·토핑·튀김', name: '칼집햄(비엔나)', pack: '8g/개 · 1박스', unitLabel: '박스', baseDemand: 3.1, note: '개당 8g 규격 · 기본 및 추가 토핑' },
+      { code: 'M-03', category: '육류·토핑·튀김', name: '배달 단무지(80개입)', pack: '80개/박스', unitLabel: '박스', baseDemand: 7.1, note: '주문별 1개 제공 기준 · 실발주 평균 7.1박스' },
+      { code: 'M-04', category: '육류·토핑·튀김', name: '홀 단무지', pack: '1박스', unitLabel: '박스', baseDemand: 0.7, note: '홀 제공용 단무지(주문별 1개 제공 기준)' },
+      { code: 'M-05', category: '육류·토핑·튀김', name: '순대', pack: '1박스', unitLabel: '박스', baseDemand: 2.0, note: '사이드/토핑 순대' },
+      { code: 'M-06', category: '육류·토핑·튀김', name: '메추리알', pack: '1봉', unitLabel: '봉', baseDemand: 1.6, note: '봉 단위 발주' },
+      { code: 'M-07', category: '육류·토핑·튀김', name: '김', pack: '1봉', unitLabel: '봉', baseDemand: 3.4, note: '주먹김밥·김 토핑용' },
+      { code: 'M-08', category: '육류·토핑·튀김', name: '참치마요토핑', pack: '1봉', unitLabel: '봉', baseDemand: 5.2, note: '주먹밥/토핑 수요 높음' },
+      { code: 'M-09', category: '육류·토핑·튀김', name: '콘마요토핑', pack: '1봉', unitLabel: '봉', baseDemand: 3.5, note: '사이드·토핑용' },
+      { code: 'M-10', category: '육류·토핑·튀김', name: '만두', pack: '1박스', unitLabel: '박스', baseDemand: 2.1, note: '튀김만두류' },
+      { code: 'M-11', category: '육류·토핑·튀김', name: '치즈만두', pack: '1박스', unitLabel: '박스', baseDemand: 1.8, note: '치즈만두 발주' },
+      { code: 'M-12', category: '육류·토핑·튀김', name: '김말이', pack: '1박스', unitLabel: '박스', baseDemand: 3.5, note: '튀김류 인기 품목' },
+      { code: 'M-13', category: '육류·토핑·튀김', name: '야채튀김', pack: '1박스', unitLabel: '박스', baseDemand: 2.5, note: '모둠/단품 튀김' },
+      { code: 'M-14', category: '육류·토핑·튀김', name: '오뎅튀김', pack: '1봉', unitLabel: '봉', baseDemand: 4.5, note: '봉 단위 발주' },
+      { code: 'M-15', category: '육류·토핑·튀김', name: '꿔바로우튀김', pack: '1봉', unitLabel: '봉', baseDemand: 4.2, note: '봉 단위 발주' },
+      { code: 'M-16', category: '육류·토핑·튀김', name: '통유부토핑', pack: '9g/개 · 1박스', unitLabel: '박스', baseDemand: 1.4, note: '개당 9g 규격' },
+      { code: 'M-17', category: '육류·토핑·튀김', name: '(신)무뼈닭발', pack: '1묶음', unitLabel: '묶음', baseDemand: 2.2, note: '닭발 메뉴 발주' },
+      { code: 'M-18', category: '육류·토핑·튀김', name: '(신)통뼈닭발', pack: '1묶음', unitLabel: '묶음', baseDemand: 2.0, note: '닭발 메뉴 발주' },
+      { code: 'M-19', category: '육류·토핑·튀김', name: '계란야채죽(완제품)', pack: '1박스', unitLabel: '박스', baseDemand: 1.1, note: '완제품 죽 발주' },
+      { code: 'M-20', category: '육류·토핑·튀김', name: '엽기밀키트(오리지널)', pack: '1박스', unitLabel: '박스', baseDemand: 0.7, note: '밀키트 오리지널' },
+      { code: 'M-21', category: '육류·토핑·튀김', name: '엽기밀키트(착한맛)', pack: '1박스', unitLabel: '박스', baseDemand: 1.0, note: '밀키트 착한맛' },
+      { code: 'M-22', category: '육류·토핑·튀김', name: '로제밀키트(착한맛)', pack: '1박스', unitLabel: '박스', baseDemand: 0.8, note: '로제밀키트 착한맛' },
+      { code: 'M-23', category: '육류·토핑·튀김', name: '퐁당치즈만두', pack: '1박스', unitLabel: '박스', baseDemand: 1.3, note: '조리 필수 7개 · 닭볶음탕은 3차 재료와 함께 투입' },
+      { code: 'M-24', category: '육류·토핑·튀김', name: '계란', pack: '1판/단위', unitLabel: '단위', baseDemand: 1.2, note: '별도 제공 2알 기준' },
+      { code: 'M-25', category: '육류·토핑·튀김', name: '베이컨', pack: '1봉', unitLabel: '봉', baseDemand: 1.0, note: '별도 제공 130g 기준' },
+      { code: 'M-26', category: '육류·토핑·튀김', name: '햄', pack: '1봉', unitLabel: '봉', baseDemand: 1.1, note: '별도 제공 7개 기준' },
+      { code: 'M-27', category: '육류·토핑·튀김', name: '모짜치즈', pack: '1봉', unitLabel: '봉', baseDemand: 1.6, note: '일반·로제 60g(1대국자) / 2인 30g(2/3대국자) 기준' },
+
+      // 분말·소스·엽당류 (맛·규격별 개별 분리)
+      { code: 'S-01', category: '분말·소스·엽당', name: '착한맛분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 2.8, note: '착한맛 전용 · 더착한맛분말과 별도 발주' },
+      { code: 'S-02', category: '분말·소스·엽당', name: '더착한맛분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 1.1, note: '더착한맛 전용 · 착한맛분말과 별도 발주' },
+      { code: 'S-03', category: '분말·소스·엽당', name: '초보맛분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 2.0, note: '초보맛 분말 50개 규격' },
+      { code: 'S-04', category: '분말·소스·엽당', name: '덜매운맛분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 1.5, note: '덜매운맛 분말 50개 규격' },
+      { code: 'S-05', category: '분말·소스·엽당', name: '오리지널분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 1.4, note: '오리지널 분말 50개 규격' },
+      { code: 'S-06', category: '분말·소스·엽당', name: '매운맛분말', pack: '50개/봉', unitLabel: '봉', baseDemand: 1.2, note: '매운맛 분말 50개 규격' },
+
+      { code: 'S-07', category: '분말·소스·엽당', name: '마라로제분말(착한맛)', pack: '54ea/봉', unitLabel: '봉', baseDemand: 1.3, note: '마라로제 착한맛 54ea · 오리지널과 별도 발주' },
+      { code: 'S-08', category: '분말·소스·엽당', name: '마라로제분말(오리지널)', pack: '54ea/봉', unitLabel: '봉', baseDemand: 0.8, note: '마라로제 오리지널 54ea · 착한맛과 별도 발주' },
+
+      { code: 'S-09', category: '분말·소스·엽당', name: '로우(저당)착한분말', pack: '50ea/봉', unitLabel: '봉', baseDemand: 0.9, note: '로우(저당) 착한맛 50ea · 오리지날과 별도 발주' },
+      { code: 'S-10', category: '분말·소스·엽당', name: '로우(저당)오리지날분말', pack: '50ea/봉', unitLabel: '봉', baseDemand: 0.8, note: '로우(저당) 오리지날 50ea · 착한분말과 별도 발주' },
+
+      { code: 'S-11', category: '분말·소스·엽당', name: '2인오리지날 가루양념', pack: '50ea/봉', unitLabel: '봉', baseDemand: 1.4, note: '2인스프 3종 중 1 · 2인·로제·마라 오리지날 반영' },
+      { code: 'S-12', category: '분말·소스·엽당', name: '2인덜매운맛 가루양념', pack: '50ea/봉', unitLabel: '봉', baseDemand: 0.9, note: '2인스프 3종 중 1 · 2인·로제·마라 덜매운맛 반영' },
+      { code: 'S-13', category: '분말·소스·엽당', name: '2인착한맛 가루양념', pack: '50ea/봉', unitLabel: '봉', baseDemand: 2.2, note: '2인스프 3종 중 1 · 2인·로제·마라 착한맛 반영' },
+
+      { code: 'S-14', category: '분말·소스·엽당', name: '엽당(35g)', pack: '35g*200ea', unitLabel: '박스', baseDemand: 1.5, note: '엽당 35g 규격 · 30g과 별도 발주' },
+      { code: 'S-15', category: '분말·소스·엽당', name: '엽당(30g)', pack: '30g*200ea', unitLabel: '박스', baseDemand: 1.9, note: '엽당 30g 규격 · 35g과 별도 발주' },
+
+      { code: 'S-16', category: '분말·소스·엽당', name: '로제크림', pack: '48개/박스', unitLabel: '박스', baseDemand: 2.7, note: '로제 메뉴 크림 48개 규격' },
+      { code: 'S-17', category: '분말·소스·엽당', name: '로제분말(48개입)', pack: '48ea/봉', unitLabel: '봉', baseDemand: 1.9, note: '로제 분말 48ea 규격' },
+      { code: 'S-18', category: '분말·소스·엽당', name: '마라소스(80개)', pack: '110g*80', unitLabel: '박스', baseDemand: 1.6, note: '마라떡볶이·마라로제 마라소스 110g*80' },
+      { code: 'S-19', category: '분말·소스·엽당', name: '불고기간장', pack: '13L/통', unitLabel: '통', baseDemand: 0.8, note: '13L 규격' },
+      { code: 'S-20', category: '분말·소스·엽당', name: '계란찜스프', pack: '1kg*10', unitLabel: '봉', baseDemand: 1.0, note: '1kg*10 규격' },
+      { code: 'S-21', category: '분말·소스·엽당', name: '엽기핫불소스', pack: '25g*100개입', unitLabel: '봉', baseDemand: 1.1, note: '25g*100개입 규격' },
+      { code: 'S-22', category: '분말·소스·엽당', name: '국물닭발가루양념', pack: '60g*50ea', unitLabel: '봉', baseDemand: 1.0, note: '60g*50ea 규격' },
+      { code: 'S-23', category: '분말·소스·엽당', name: '엽기시즈닝', pack: '100ea/봉', unitLabel: '봉', baseDemand: 0.8, note: '100ea 규격' },
+      { code: 'S-25', category: '분말·소스·엽당', name: '참기름', pack: '1통', unitLabel: '통', baseDemand: 0.6, note: '닭볶음탕 1차 5g(1/3소국자) 기준' },
+
+      // 신선채소·포장·용기 (신선 식자재 먼저 정렬 후 포장·용기·음료 순으로 구분)
+      { code: 'P-01', category: '신선·포장·용기', name: '양배추', pack: '9kg/단위', unitLabel: '단위', baseDemand: 2.0, note: '[신선채소] 9kg 발주단위 · 재고 확인 후 조정' },
+      { code: 'P-07', category: '신선·포장·용기', name: '대파', pack: '1kg', unitLabel: 'kg', baseDemand: 2.0, note: '[신선채소] 1kg 단위 발주 · 대부분 메뉴 25~30g, 토핑 추가 기준 60g 사용 · 손질 손실 약 5% 반영' },
+      { code: 'P-08', category: '신선·포장·용기', name: '청·홍고추', pack: '1봉', unitLabel: '봉', baseDemand: 1.0, note: '[신선채소] 닭볶음탕·국물닭발 고추 1개씩 투입 기준' },
+      { code: 'P-09', category: '신선·포장·용기', name: '감자', pack: '1kg', unitLabel: 'kg', baseDemand: 1.5, note: '[신선채소] 1kg 단위 발주 · 피감자 기준(탈피 손실 10%, 조각당 50g×3조각=150g)' },
+      { code: 'P-10', category: '신선·포장·용기', name: '당근', pack: '1kg', unitLabel: 'kg', baseDemand: 1.0, note: '[신선채소] 1kg 단위 발주 · 손질 손실 5% 반영(30g×3조각=90g)' },
+      { code: 'P-11', category: '신선·포장·용기', name: '양파', pack: '1kg', unitLabel: 'kg', baseDemand: 1.5, note: '[신선채소] 1kg 단위 발주 · 손질 손실 5% 반영(약 60g 기준)' },
+      { code: 'S-24', category: '신선·포장·용기', name: '다진마늘', pack: '1kg', unitLabel: 'kg', baseDemand: 1.5, note: '[신선양념] 1kg 단위 발주 · 메뉴별 정량 계량 투입(2/3소국자 16g, 1소국자 24g, 1/2소국자 12g 등)' },
+      { code: 'P-02', category: '신선·포장·용기', name: '떡그릇', pack: '1박스', unitLabel: '박스', baseDemand: 2.0, note: '[포장·용기] 포장 용기 수동 확인' },
+      { code: 'P-03', category: '신선·포장·용기', name: '숟가락', pack: '1박스', unitLabel: '박스', baseDemand: 1.0, note: '[포장·용기] 수저류 재고 확인' },
+      { code: 'P-04', category: '신선·포장·용기', name: '젓가락', pack: '1박스', unitLabel: '박스', baseDemand: 1.0, note: '[포장·용기] 수저류 재고 확인' },
+      { code: 'P-05', category: '신선·포장·용기', name: '포장봉투', pack: '1박스', unitLabel: '박스', baseDemand: 1.0, note: '[포장·용기] 포장봉투 재고 확인' },
+      { code: 'P-06', category: '신선·포장·용기', name: '쿨피스', pack: '28개/박스', unitLabel: '박스', baseDemand: 2.0, perBoxQty: 28, note: '[음료·제공품] 1박스 28개 · 주문별 1개 제공 기준 · 기본 소요 2.0박스' }
+    ];
+
+    // 메뉴별 지원 맛 목록 (미지원 맛 버튼은 disabled 처리)
+    const ALL_TASTES = ['착한맛', '더착한맛', '초보맛', '덜매운맛', '오리지널', '매운맛'];
+
+    const SUB_LINE_OPTIONS = [
+      { id: 'tteok', label: '떡볶이 / 분모자떡볶이' },
+      { id: 'half', label: '반반' },
+      { id: 'odeng', label: '오뎅' }
+    ];
+
+    const RECIPES = [
+      {
+        id: 'yupdduk',
+        name: '[엽기 메뉴] 떡볶이·반반·오뎅',
+        badge: '조리시간 13분 · 기본 라인',
+        hasLineSelector: true,
+        supportedTastes: ['착한맛', '초보맛', '덜매운맛', '오리지널', '매운맛'],
+        summary:
+          '조리시간 13분 기준 표준 엽기메뉴 레시피입니다. 떡볶이(850ml, 떡 600g 또는 분모자 15줄), 반반(1050ml, 떡 300g), 오뎅(1050ml, 떡 200g)과 맵기별 엽당·다진마늘·모짜치즈(60g / 1대국자) 기준을 정확히 지켜 조리합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste, lineId = 'tteok') => {
+          const lineMap = {
+            tteok: { water: '850ml', main: '떡 600g (또는 분모자 15줄)', stick: '길죽이 6개', wide: '넓적이 8개' },
+            half: { water: '1050ml', main: '떡 300g', stick: '길죽이 13개', wide: '넓적이 13개' },
+            odeng: { water: '1050ml', main: '떡 200g', stick: '길죽이 20개', wide: '넓적이 20개' }
+          };
+          const l = lineMap[lineId] || lineMap.tteok;
+          const isChakhan = taste === '착한맛';
+          return [
+            { part: '물 / 떡·분모자', amount: `물 ${l.water} · ${l.main}` },
+            { part: '어묵·햄·채소', amount: `${l.stick} · ${l.wide} · 칼집햄 7개 · 양배추 55~60g · 대파 25~30g` },
+            { part: '가루양념 / 엽당', amount: `${taste} 가루양념 1개 · 엽당 ${isChakhan ? '30g (1개)' : '35g (1개)'}` },
+            { part: '다진마늘 / 모짜치즈', amount: `다진마늘 ${isChakhan ? '미투입(X)' : '2/3소국자 (16g)'} · 모짜치즈 60g (1대국자)` }
+          ];
+        },
+        checkpoints: [
+          '조리시간 13분 · 떡볶이 물 850ml / 반반·오뎅 물 1050ml 엄수',
+          '매운맛·오리지널·덜매운맛·초보맛: 엽당 35g(1개) + 다진마늘 2/3소국자(16g)',
+          '착한맛: 엽당 30g(1개) + 다진마늘 미투입(X) · 전 맛 모짜치즈 60g(1대국자)'
+        ],
+        steps: [
+          '선택한 구성(떡볶이/분모자 850ml, 반반 1050ml, 오뎅 1050ml)에 맞춰 물과 떡/분모자, 길죽이·넓적이, 칼집햄 7개, 양배추 55~60g, 대파 25~30g을 준비합니다.',
+          '선택한 맛의 가루양념 1개와 엽당(매운·오리지널·덜매운·초보 35g / 착한 30g)을 투입합니다.',
+          '착한맛을 제외한 맛은 다진마늘 2/3소국자(16g)를 넣고, 조리시간 13분 기준으로 끓여 익힙니다.',
+          '모짜치즈 60g(1대국자) 기준을 반영하고, 출고 전 맵기·토핑·기본 구성품을 2인 더블 체크합니다.'
+        ]
+      },
+      {
+        id: 'yupdduk_low_sugar',
+        name: '[엽기 메뉴(저당)] 떡볶이·반반·오뎅',
+        badge: '조리시간 13분 · 저당 라인',
+        hasLineSelector: true,
+        supportedTastes: ['착한맛', '오리지널'],
+        summary:
+          '조리시간 13분 기준 저당 엽기메뉴 레시피입니다. 엽당은 미사용(X)하며, 오리지널맛은 로우 오리지널 분말 1개 + 다진마늘 2/3소국자(16g), 착한맛은 로우 착한맛 분말 1개 + 다진마늘 미투입(X)으로 조리합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste, lineId = 'tteok') => {
+          const lineMap = {
+            tteok: { water: '850ml', main: '떡 600g (또는 분모자 15줄)', stick: '길죽이 6개', wide: '넓적이 8개' },
+            half: { water: '1050ml', main: '떡 300g', stick: '길죽이 13개', wide: '넓적이 13개' },
+            odeng: { water: '1050ml', main: '떡 200g', stick: '길죽이 20개', wide: '넓적이 20개' }
+          };
+          const l = lineMap[lineId] || lineMap.tteok;
+          const isOrig = taste === '오리지널';
+          return [
+            { part: '물 / 떡·분모자', amount: `물 ${l.water} · ${l.main}` },
+            { part: '어묵·햄·채소', amount: `${l.stick} · ${l.wide} · 칼집햄 7개 · 양배추 55~60g · 대파 25~30g` },
+            { part: '저당 가루양념 / 엽당', amount: `로우 ${isOrig ? '오리지널' : '착한맛'} 분말 1개 · 엽당 미투입(X)` },
+            { part: '다진마늘 / 모짜치즈', amount: `다진마늘 ${isOrig ? '2/3소국자 (16g)' : '미투입(X)'} · 모짜치즈 60g (1대국자)` }
+          ];
+        },
+        checkpoints: [
+          '조리시간 13분 · 엽당 미투입(X) 원칙 엄수',
+          '오리지널맛: 로우 오리지널 분말 1개 + 다진마늘 2/3소국자(16g)',
+          '착한맛: 로우 착한맛 분말 1개 + 다진마늘 미투입(X) · 모짜치즈 60g(1대국자)'
+        ],
+        steps: [
+          '구분(떡볶이/분모자 850ml, 반반 1050ml, 오뎅 1050ml)에 맞게 물과 떡/분모자, 길죽이·넓적이, 칼집햄 7개, 양배추 55~60g, 대파 25~30g을 계량합니다.',
+          '엽당은 넣지 않고, 선택 맛(오리지널/착한맛)에 맞는 저당 분말 1개를 투입합니다.',
+          '오리지널맛은 다진마늘 2/3소국자(16g)를 투입(착한맛은 미투입)하고 13분간 끓입니다.',
+          '모짜치즈 60g(1대국자) 기준 확인 후 2인 더블 체크하여 출고합니다.'
+        ]
+      },
+      {
+        id: 'two_person',
+        name: '[2인 엽떡]',
+        badge: '조리시간 8분 · 2인 가루양념',
+        supportedTastes: ['착한맛', '덜매운맛', '오리지널', '매운맛'],
+        summary:
+          '조리시간 8분 기준 2인 엽떡 레시피입니다. 물 600ml, 떡 300g, 길죽이 3개, 넓적이 4개, 칼집햄 3개, 양배추 55~60g, 대파 25~30g에 맛별 2인 가루양념 1개와 엽당 30g(1봉)을 사용합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste) => {
+          const isChakhan = taste === '착한맛';
+          return [
+            { part: '물 / 떡·어묵', amount: '물 600ml · 떡 300g · 길죽이 3개 · 넓적이 4개' },
+            { part: '햄·채소', amount: '칼집햄 3개 · 양배추 55~60g · 대파 25~30g' },
+            { part: '2인 가루양념 / 엽당', amount: `2인 ${taste} 가루양념 1개 · 엽당 30g (1봉)` },
+            { part: '다진마늘 / 모짜치즈', amount: `다진마늘 ${isChakhan ? '미투입(X)' : '12g (1/2소국자)'} · 모짜치즈 30g (2/3대국자)` }
+          ];
+        },
+        checkpoints: [
+          '조리시간 8분 · 물 600ml, 떡 300g, 길죽이 3개, 넓적이 4개, 칼집햄 3개',
+          '엽당 30g(1봉) 전 맛 동일 적용 · 모짜치즈 30g(2/3대국자)',
+          '다진마늘: 매운맛·오리지널·덜매운맛 12g(1/2소국자) / 착한맛 미투입(X)'
+        ],
+        steps: [
+          '물 600ml, 떡 300g, 길죽이 3개, 넓적이 4개, 칼집햄 3개, 양배추 55~60g, 대파 25~30g을 정량 준비합니다.',
+          '2인 전용 가루양념(매운·오리지널·덜매운·착한) 1개와 엽당 30g(1봉)을 투입합니다.',
+          '착한맛을 제외한 맛은 다진마늘 12g(1/2소국자)을 넣고 조리시간 8분에 맞춰 끓입니다.',
+          '모짜치즈 30g(2/3대국자) 기준 및 2인 더블 체크 후 포장·출고합니다.'
+        ]
+      },
+      {
+        id: 'rose',
+        name: '[로제 메뉴] 떡볶이·반반·오뎅',
+        badge: '조리시간 13분 · 2인 가루양념 + 로제크림·분말',
+        hasLineSelector: true,
+        supportedTastes: ['착한맛', '덜매운맛', '오리지널'],
+        summary:
+          '조리시간 13분 기준 로제 메뉴 레시피입니다. 기본 물 800ml(떡·오뎅 추가 시 850ml / 면사리 추가 시 850ml), 2인 가루양념 1개, 엽당 30g(1개), 로제크림 200g(1개), 로제분말 60g(1개), 모짜치즈 60g(1대국자)을 사용합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste, lineId = 'tteok') => {
+          const lineMap = {
+            tteok: { main: '떡 600g (또는 분모자 15줄)', stick: '길죽이 6개', wide: '넓적이 8개' },
+            half: { main: '떡 300g', stick: '길죽이 13개', wide: '넓적이 13개' },
+            odeng: { main: '떡 200g', stick: '길죽이 20개', wide: '넓적이 20개' }
+          };
+          const l = lineMap[lineId] || lineMap.tteok;
+          return [
+            { part: '물 / 떡·분모자', amount: `기본 물 800ml(떡·오뎅/면사리 추가 시 850ml·샥구 1번째 눈금) · ${l.main}` },
+            { part: '어묵·햄·채소', amount: `${l.stick} · ${l.wide} · 칼집햄 7개 · 양배추 55~60g · 대파 25~30g` },
+            { part: '2인 가루양념 / 엽당', amount: `2인 ${taste} 가루양념 1개 · 엽당 30g (1개)` },
+            { part: '로제크림·분말 / 치즈', amount: '로제크림 200g(1개) · 로제분말 60g(1개) · 모짜치즈 60g(1대국자)' }
+          ];
+        },
+        checkpoints: [
+          '조리시간 13분 · 기본 물 800ml (떡/오뎅 추가 850ml·샥구 1번째 눈금, 면사리 추가 850ml·샥구 1번째 눈금)',
+          '2인 가루양념 1개 + 엽당 30g(1개) + 로제크림 200g(1개) + 로제분말 60g(1개)',
+          '오리지널맛은 다진마늘 미투입 · 모짜치즈 60g(1대국자)'
+        ],
+        steps: [
+          '기본 물 800ml(떡·오뎅 또는 면사리 추가 시 850ml)와 선택한 구성(떡볶이/분모자, 반반, 오뎅), 칼집햄 7개, 양배추 55~60g, 대파 25~30g을 준비합니다.',
+          '2인 가루양념 1개, 엽당 30g(1개), 로제크림 200g(1개), 로제분말 60g(1개)을 정량 투입합니다.',
+          '오리지널맛에는 다진마늘을 넣지 않으며, 크림이 눌어붙지 않도록 저어가며 13분간 조리합니다.',
+          '모짜치즈 60g(1대국자) 기준 확인 및 2인 더블 체크 후 출고합니다.'
+        ]
+      },
+      {
+        id: 'mara',
+        name: '[마라떡볶이]',
+        badge: '조리시간 9분 30초 · 2인 가루양념 + 마라소스',
+        supportedTastes: ['착한맛', '덜매운맛', '오리지널'],
+        summary:
+          '조리시간 9분 30초 기준 마라떡볶이 레시피입니다. 1차에 물 850ml, 떡 300g, 길죽이 6개, 넓적이 8개, 칼집햄 7개, 양배추 55~60g, 대파 25~30g, 우삼겹 100g, 통유부 5개, 분모자 3줄, 마라소스 1봉, 엽당 35g(1개)을 넣고, 오리지널은 2인 매운맛 가루양념 1개 + 다진마늘 2/3소국자(16g), 착한맛은 2인 착한맛 가루양념 1개, 2차(완성 3분 전)에 중국당면 5줄을 투입합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste) => {
+          const isOrig = taste === '오리지널';
+          return [
+            { part: '1차 물·떡·어묵·햄', amount: '물 850ml · 떡 300g · 길죽이 6개 · 넓적이 8개 · 칼집햄 7개' },
+            { part: '1차 채소·고기·유부·분모자', amount: '양배추 55~60g · 대파 25~30g · 우삼겹 100g · 통유부 5개 · 분모자 3줄' },
+            {
+              part: '1차 양념·엽당·마늘',
+              amount: `${isOrig ? '2인 매운맛 가루양념 1개' : '2인 착한맛 가루양념 1개'} · 엽당 35g(1개) · 마라소스 1봉 · 다진마늘 ${
+                isOrig ? '2/3소국자(16g)' : '미투입(X)'
+              }`
+            },
+            { part: '2차(완성 3분 전) / 치즈', amount: '중국당면 5줄 (완성 3분 전 기본 투입) · 기본 치즈 미제공(추가 가능)' }
+          ];
+        },
+        checkpoints: [
+          '조리시간 9분 30초 · 마라떡볶이 오리지널은 "2인 매운맛 가루양념 1개" 사용(2인 오리지널 불가)',
+          '엽당 35g(1개) + 마라소스 1봉 · 오리지널 다진마늘 2/3소국자(16g) · 착한맛 다진마늘 미투입(X)',
+          '중국당면 5줄은 메뉴 완성 3분 전 투입 · 기본 치즈 미제공(추가 주문 시 제공)'
+        ],
+        steps: [
+          '1차로 물 850ml, 떡 300g, 길죽이 6개, 넓적이 8개, 칼집햄 7개, 양배추 55~60g, 대파 25~30g, 우삼겹 100g, 통유부 5개, 분모자 3줄을 준비합니다.',
+          '오리지널은 2인 매운맛 가루양념 1개 + 엽당 35g(1개) + 마라소스 1봉 + 다진마늘 2/3소국자(16g)를, 착한맛은 2인 착한맛 가루양념 1개 + 엽당 35g(1개) + 마라소스 1봉을 넣고 끓입니다.',
+          '메뉴 완성 3분 전에 2차로 중국당면 5줄을 투입하고 총 조리시간 9분 30초에 맞춰 마무리합니다.',
+          '기본 치즈 미제공(추가 주문 건만 반영) 여부를 확인하고 2인 더블 체크 후 출고합니다.'
+        ]
+      },
+      {
+        id: 'mara_rose',
+        name: '[마라로제떡볶이]',
+        badge: '조리시간 13분 · 마라로제분말 + 마라소스 + 마라로제크림',
+        supportedTastes: ['착한맛', '오리지널'],
+        summary:
+          '조리시간 13분 기준 마라로제떡볶이 레시피입니다. 1차에 물 850ml, 떡 300g, 길죽이 6개, 넓적이 8개, 칼집햄 7개, 양배추 55~60g, 대파 25~30g, 우삼겹 100g, 통유부 5개, 분모자 3줄, 마라로제분말(오리지널/착한맛) 1개, 엽당 35g(1개), 마라소스 1봉, 마라로제크림 1개를 넣고, 2차(완성 3분 전)에 중국당면 5줄을 투입합니다. 마늘 미투입, 기본 치즈 미제공입니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste) => [
+          { part: '1차 물·떡·어묵·햄', amount: '물 850ml · 떡 300g · 길죽이 6개 · 넓적이 8개 · 칼집햄 7개' },
+          { part: '1차 채소·고기·유부·분모자', amount: '양배추 55~60g · 대파 25~30g · 우삼겹 100g · 통유부 5개 · 분모자 3줄' },
+          { part: '1차 분말·엽당·소스·크림', amount: `마라로제분말(${taste}) 1개 · 엽당 35g(1개) · 마라소스 1봉 · 마라로제크림 1개` },
+          { part: '2차(완성 3분 전) / 주의', amount: '중국당면 5줄 (완성 3분 전 투입) · 마늘 미투입 · 기본 치즈 미제공(추가 가능)' }
+        ],
+        checkpoints: [
+          '조리시간 13분 · 마라로제분말(오리지널/착한맛) 1개 + 엽당 35g(1개) + 마라소스 1봉 + 마라로제크림 1개',
+          '로제 메뉴와 동일하게 마늘 미투입 · 기본 치즈 미제공(추가 주문 시 제공)',
+          '중국당면 5줄은 메뉴 완성 3분 전 투입(나머지 재료는 조리 시작 시 투입)'
+        ],
+        steps: [
+          '조리 시작 시 1차 재료(물 850ml, 떡 300g, 길죽이 6개, 넓적이 8개, 칼집햄 7개, 양배추 55~60g, 대파 25~30g, 우삼겹 100g, 통유부 5개, 분모자 3줄)를 투입합니다.',
+          '마라로제분말(오리지널 또는 착한맛) 1개, 엽당 35g(1개), 마라소스 1봉, 마라로제크림 1개를 함께 넣고 저어가며 끓입니다(마늘 미투입).',
+          '메뉴 완성 3분 전에 2차로 중국당면 5줄을 투입하고 총 13분간 조리합니다.',
+          '기본 치즈 미제공(추가 건만 반영) 확인 및 2인 더블 체크 후 출고합니다.'
+        ]
+      },
+      {
+        id: 'dakbokkeumtang',
+        name: '[엽기닭볶음탕]',
+        badge: '조리시간 35~45분 · 4단계 투입',
+        supportedTastes: ['착한맛', '초보맛', '덜매운맛', '오리지널', '매운맛'],
+        summary:
+          '조리시간 35~45분 기준 엽기닭볶음탕 레시피입니다. 닭은 불순물 제거를 위해 끓는 물에 데친 후 조리하며, 1차(물 1050ml, 닭 12호, 감자 4조각, 당근 3조각, 맛별 분말 1개, 불고기간장 100mL/1대국자, 다진마늘 24g/1소국자, 참기름 5g/1/3소국자), 2차(떡 8개, 엽당 30g/1봉), 3차(양파 1/2개, 대파 25~30g, 고추 1개씩), 4차(당면 120g) 순으로 진행합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste) => [
+          { part: '1차 닭·채소·물', amount: '물 1050ml · 닭 12호(데친 후 조리) · 감자 4조각 · 당근 3조각' },
+          { part: '1차 양념·장·마늘·기름', amount: `${taste} 분말 1개 · 불고기간장 100mL(1대국자) · 다진마늘 24g(1소국자) · 참기름 5g(1/3소국자)` },
+          { part: '2차 / 3차 투입', amount: '2차: 떡 8개 + 엽당 30g(1봉) · 3차: 양파 1/2개 + 대파 25~30g + 고추 1개씩' },
+          { part: '4차 / 토핑 규칙', amount: '4차: 당면 120g · 추가토핑 2차 투입 · 중국당면/퐁당치즈만두 3차 투입' }
+        ],
+        checkpoints: [
+          '조리시간 35~45분 · 닭은 불순물 제거를 위해 끓는 물에 데친 후 조리',
+          '1차 분말 1개 + 불고기간장 100mL(1대국자) + 다진마늘 24g(1소국자) + 참기름 5g(1/3소국자)',
+          '2차 떡 8개·엽당 30g(1봉) / 3차 양파 1/2개·대파 25~30g·고추 1개씩 / 4차 당면 120g'
+        ],
+        steps: [
+          '닭(12호)은 불순물 제거를 위해 끓는 물에 데친 뒤, 1차로 물 1050ml, 감자 4조각, 당근 3조각, 선택 맛 분말 1개, 불고기간장 100mL(1대국자), 다진마늘 24g(1소국자), 참기름 5g(1/3소국자)을 넣고 끓입니다.',
+          '2차로 떡 8개와 엽당 30g(1봉)을 투입합니다(일반 추가 토핑은 2차 재료와 함께 투입).',
+          '3차로 양파 1/2개, 대파 25~30g, 고추(청·홍) 1개씩을 투입합니다(중국당면·퐁당치즈만두는 3차 재료와 함께 투입).',
+          '4차로 당면 120g을 넣어 총 35~45분 기준에 맞춰 익힌 뒤 2인 더블 체크하여 출고합니다.'
+        ]
+      },
+      {
+        id: 'dakbokkeumtang_low_sugar',
+        name: '[엽기닭볶음탕(저당)]',
+        badge: '조리시간 35~45분 · 저당 4단계 투입',
+        supportedTastes: ['착한맛', '오리지널'],
+        summary:
+          '조리시간 35~45분 기준 저당 엽기닭볶음탕 레시피입니다. 끓는 물에 데친 닭(12호)과 물 1050ml, 감자 4조각, 당근 3조각, 로우 분말(오리지널/착한맛) 1개, 불고기간장 100mL(1대국자), 다진마늘 24g(1소국자), 참기름 5g(1/3소국자)을 1차로 넣고, 2차 떡 8개, 3차 양파 1/2개·대파 25~30g·고추 1개씩, 4차 당면 120g 순으로 조리합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: (taste) => {
+          const isOrig = taste === '오리지널';
+          return [
+            { part: '1차 닭·채소·물', amount: '물 1050ml · 닭 12호(데친 후 조리) · 감자 4조각 · 당근 3조각' },
+            { part: '1차 저당분말·장·마늘·기름', amount: `로우 ${isOrig ? '오리지널' : '착한맛'} 분말 1개 · 불고기간장 100mL(1대국자) · 다진마늘 24g(1소국자) · 참기름 5g(1/3소국자)` },
+            { part: '2차 / 3차 투입', amount: '2차: 떡 8개 · 3차: 양파 1/2개 + 대파 25~30g + 고추 1개씩' },
+            { part: '4차 / 토핑 규칙', amount: '4차: 당면 120g · 추가토핑 2차 투입 · 중국당면/퐁당치즈만두 3차 투입' }
+          ];
+        },
+        checkpoints: [
+          '조리시간 35~45분 · 끓는 물에 데친 닭(12호) 사용',
+          '1차 로우(오리지널/착한맛) 분말 1개 + 불고기간장 100mL + 다진마늘 24g + 참기름 5g',
+          '2차 떡 8개 / 3차 양파 1/2개·대파 25~30g·고추 1개씩 / 4차 당면 120g'
+        ],
+        steps: [
+          '불순물 제거를 위해 끓는 물에 데친 닭(12호)과 물 1050ml, 감자 4조각, 당근 3조각, 로우 분말 1개, 불고기간장 100mL(1대국자), 다진마늘 24g(1소국자), 참기름 5g(1/3소국자)을 1차로 투입합니다.',
+          '2차로 떡 8개(추가 토핑 함께 투입), 3차로 양파 1/2개·대파 25~30g·고추 1개씩(중국당면·퐁당치즈만두 함께 투입)을 순서대로 넣습니다.',
+          '4차로 당면 120g을 넣고 총 35~45분 조리시간에 맞춰 조리합니다.',
+          '조리 완료 후 2인 더블 체크하여 출고합니다.'
+        ]
+      },
+      {
+        id: 'chicken_feet_soup',
+        name: '[엽기닭발메뉴] 국물닭발',
+        badge: '냉장해동(1일) · 3단계 조리',
+        supportedTastes: ['착한맛', '초보맛', '덜매운맛', '오리지널', '매운맛'],
+        summary:
+          '(신)통뼈닭발·(신)무뼈닭발은 냉동 보관 후 주방냉장고에서 1일 냉장해동합니다. 국물닭발은 1차 전자레인지 2분 30초(상단 1cm 절개 후 닭발 1개), 2차 냄비 뚜껑 닫고 13분 끓이기(닭발 1개, 국물닭발 가루양념 1개, 엽기핫불소스 1개, 떡 8개, 다진마늘 12g, 물 850ml), 3차 냄비 뚜껑 열고 2분 끓이기(대파 25~30g, 청/홍고추 1개씩, 당면 60g)로 조리합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: () => [
+          { part: '보관 / 해동', amount: '(신)통뼈닭발·(신)무뼈닭발 냉동 보관 · 주방냉장고 1일 냉장해동' },
+          { part: '1차(전자레인지 2분 30초)', amount: '제품 상단 1cm 자르기 · 닭발 1개' },
+          { part: '2차(뚜껑 덮고 13분 끓이기)', amount: '닭발 1개 · 국물닭발 가루양념 1개 · 엽기핫불소스 1개 · 떡 8개 · 다진마늘 12g · 물 850ml' },
+          { part: '3차(뚜껑 열고 2분 끓이기)', amount: '대파 25~30g · 청/홍고추 1개씩 · 당면 60g' }
+        ],
+        checkpoints: [
+          '냉동 보관 후 주방냉장고 1일 냉장해동 엄수',
+          '1차 전자레인지 2분 30초(상단 1cm 절개) → 2차 뚜껑 덮고 13분 끓이기',
+          '3차 뚜껑 열고 2분 끓이기(대파 25~30g, 청/홍고추 1개씩, 당면 60g)'
+        ],
+        steps: [
+          '주방냉장고에서 1일 냉장해동된 닭발(1개)의 상단을 1cm 자른 뒤 1차로 전자레인지에 2분 30초 조리합니다.',
+          '2차로 세라믹코팅떡냄비에 닭발 1개, 국물닭발 가루양념 1개, 엽기핫불소스 1개, 떡 8개, 다진마늘 12g, 물 850ml를 넣고 뚜껑을 덮어 13분 끓입니다.',
+          '3차로 냄비 뚜껑을 열고 대파 25~30g, 청/홍고추 1개씩, 당면 60g을 넣어 2분간 끓입니다.',
+          '조리 완료 후 2인 더블 체크하여 출고합니다.'
+        ]
+      },
+      {
+        id: 'chicken_feet_charcoal',
+        name: '[엽기닭발메뉴] 숯불닭발',
+        badge: '냉장해동(1일) · 2단계 조리',
+        supportedTastes: ['착한맛', '초보맛', '덜매운맛', '오리지널', '매운맛'],
+        summary:
+          '(신)통뼈닭발·(신)무뼈닭발은 주방냉장고에서 1일 냉장해동 후 사용합니다. 1차 전자레인지 2분 30초(상단 1cm 자르기, 닭발 1개), 2차 세라믹코팅떡냄비에 닭발 1개 + 엽기핫불소스 1개를 버무린 후 30초 볶아 조리합니다.',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BX0BGmBo7UU',
+        youtubeTitle: '동대문엽기떡볶이 조리 참고 영상',
+        getQuantities: () => [
+          { part: '보관 / 해동', amount: '(신)통뼈닭발·(신)무뼈닭발 냉동 보관 · 주방냉장고 1일 냉장해동' },
+          { part: '1차(전자레인지 2분 30초)', amount: '제품 상단 1cm 자르기 · 닭발 1개' },
+          { part: '2차(30초 볶기)', amount: '닭발 1개 + 엽기핫불소스 1개 버무린 후 30초 볶기' },
+          { part: '토핑 추가 규칙', amount: '조리 필수 토핑 제공 불가 · 별도 용기 제공 가능 품목 무제한' }
+        ],
+        checkpoints: [
+          '주방냉장고 1일 냉장해동 준수',
+          '1차 전자레인지 2분 30초(상단 1cm 절개)',
+          '2차 닭발 1개 + 엽기핫불소스 1개 버무린 뒤 30초 볶기'
+        ],
+        steps: [
+          '주방냉장고에서 1일 냉장해동한 닭발(1개)의 상단을 1cm 자른 후 1차로 전자레인지에 2분 30초 조리합니다.',
+          '2차로 세라믹코팅떡냄비에 닭발 1개와 엽기핫불소스 1개를 넣고 잘 버무립니다.',
+          '소스가 고루 묻은 상태에서 30초간 볶아 마무리합니다.',
+          '주문 토핑 및 기본 구성품을 2인 더블 체크하여 출고합니다.'
+        ]
+      }
+    ];
+
+    const TOPPING_MANUAL_SUMMARY = [
+      {
+        menu: '4인떡볶이·실속세트·분모자떡볶이',
+        cookRequired: '조리 필수 최대 3개(중복 선택 불가)',
+        extraAllowed: '별도 제공 가능 무제한(별도 용기 제공 가능)'
+      },
+      {
+        menu: '스페셜세트·베스트세트',
+        cookRequired: '조리 필수 최대 2개(중복 선택 불가) · 중국당면 기본 제공 · 양배추·대파 최대 2개(중복 불가)',
+        extraAllowed: '별도 제공 가능 무제한(별도 용기 제공 가능)'
+      },
+      {
+        menu: '닭볶음탕',
+        cookRequired: '조리 필수 최대 3개(중복 선택 불가) · 양배추·대파 제공 불가',
+        extraAllowed: '별도 제공 가능 무제한(별도 용기 제공 가능)'
+      },
+      {
+        menu: '2인 엽떡',
+        cookRequired: '떡 제공 불가 · 나머지 조리 필수 토핑 최대 1개',
+        extraAllowed: '별도 제공 가능 무제한(별도 용기 제공 가능)'
+      },
+      {
+        menu: '국물닭발 / 숯불닭발',
+        cookRequired: '국물닭발: 떡 1회·퐁당치즈만두 1회·중국당면 1회(오뎅·통유부·양배추·대파 불가) / 숯불닭발: 조리 필수 불가',
+        extraAllowed: '별도 제공 가능 무제한(별도 용기 제공 가능)'
+      }
+    ];
+
+    const TOPPING_QUANTITIES_REF =
+      '조리 필수 기준: 떡 10개, 오뎅 각 3개, 퐁당치즈만두 7개, 통유부 4개, 우삼겹 100g, 분모자 5줄, 중국당면 15줄, 양배추 120g, 대파 60g · 별도 제공 기준: 당면사리 180g, 우동사리 1팩, 햄 7개, 베이컨 130g, 계란 2알, 메추리알 5알, 모짜치즈 60g(1대국자), 콘마요 150g(1대국자)';
+
+    const GUWOL_RULES_ANNEX1 = [
+      {
+        no: '1. 근태·성실 의무 및 휴게 준수',
+        content:
+          '영업 시간(11:00~23:00) 및 개인별 근무 시작 15분 전 출근, 지정 작업 성실 수행, 브레이크타임(15:00~16:00) 및 순차 휴게 시간 기준, 퇴사 14일 전 통보 및 무단퇴사 시 제5조·제13조 기준을 준수한다.'
+      },
+      {
+        no: '2. 흡연 및 위생·안전 준수',
+        content:
+          '지정 외부 흡연장소 이용, 흡연·외출 시 신발 교체, 복귀 전 기존 위생장갑 폐기 및 30초 이상 손 세척 후 새 위생장갑 착용, 머리망·마스크·앞치마·조리화 착용, 매장/고객정보 촬영·유출 금지 및 안전·기기이상 즉시 보고를 철저히 지킨다.'
+      },
+      {
+        no: '3. 조리·포장·식자재·소분 관리 준수',
+        content:
+          '정량 계량, 맵기 단계 확인, 상온 방치 해동 금지, 출고 전 2인 더블 체크, 시간대별 오픈·1차 마감·최종 마감 위생 루틴, 닭 손질 후 알코올 소독, 설거지물 유입 및 바닥 방치 금지, 식자재·포장재 유통기한/보관기준 확인 및 소분 식품원자재(품명·소분일·유통기한·용도) 표기, 식자재 무단 외부 반출 금지(오주문·오배송 건 관리자 승인 시 예외)를 지킨다.'
+      },
+      {
+        no: '4. 단계별 벌칙 및 절차 동의',
+        content:
+          '내규 위반 시 제10조~제11조에 따른 단계별 조치(구두 경고, 서면 경고·시말서 제출, 스케줄 조정, 해고예고 및 계약 해지 검토 등)에 이의 없이 따른다.'
+      }
+    ];
+
+    function getDefaultState() {
+      const stockMap = {};
+      const manualOrderMap = {};
+      ORDER_ITEMS.forEach((item) => {
+        stockMap[item.code] = '';
+        manualOrderMap[item.code] = null; // null이면 추천값 사용, 숫자면 수동 입력값 사용
+      });
+      return {
+        activeTab: 'order',
+        basisMode: 'season', // 'season' (계절 기준) 또는 'amount' (금액 구간 기준)
+        selectedTier: 'actual',
+        selectedSeason: 'winter',
+        selectedCoverage: 'standard',
+        selectedVacation: 'normal',
+        selectedCategory: '전체',
+        searchQuery: '',
+        stockMap,
+        manualOrderMap,
+        selectedRecipeId: RECIPES[0].id,
+        selectedLineByRecipe: {
+          yupdduk: 'tteok',
+          yupdduk_low_sugar: 'tteok',
+          rose: 'tteok'
+        },
+        selectedTasteByRecipe: {
+          yupdduk: '착한맛',
+          yupdduk_low_sugar: '착한맛',
+          two_person: '착한맛',
+          rose: '착한맛',
+          mara: '착한맛',
+          mara_rose: '착한맛',
+          dakbokkeumtang: '착한맛',
+          dakbokkeumtang_low_sugar: '착한맛',
+          chicken_feet_soup: '착한맛',
+          chicken_feet_charcoal: '착한맛'
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          stockMap: { ...def.stockMap, ...(parsed.stockMap || {}) },
+          manualOrderMap: { ...def.manualOrderMap, ...(parsed.manualOrderMap || {}) },
+          selectedLineByRecipe: { ...def.selectedLineByRecipe, ...(parsed.selectedLineByRecipe || {}) },
+          selectedTasteByRecipe: { ...def.selectedTasteByRecipe, ...(parsed.selectedTasteByRecipe || {}) }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 스토리지 제한 환경에서도 앱 동작 유지
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBox');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function getActiveTier() {
+      return SALES_TIERS.find((t) => t.id === state.selectedTier) || SALES_TIERS[0];
+    }
+
+    function getActiveSeason() {
+      return SEASONS.find((s) => s.id === state.selectedSeason) || SEASONS[3];
+    }
+
+    function getActiveCoverage() {
+      return COVERAGE_MODES.find((c) => c.id === state.selectedCoverage) || COVERAGE_MODES[0];
+    }
+
+    function getActiveVacation() {
+      return VACATION_MODES.find((v) => v.id === state.selectedVacation) || VACATION_MODES[0];
+    }
+
+    function getEffectiveMultiplier() {
+      const tier = getActiveTier();
+      const season = getActiveSeason();
+      const coverage = getActiveCoverage();
+      const vacation = getActiveVacation();
+      if (state.basisMode === 'season') {
+        return Number((season.mult * coverage.mult * vacation.mult).toFixed(2));
+      }
+      return Number((tier.mult * coverage.mult * vacation.mult).toFixed(2));
+    }
+
+    function getProjectedDailyManwon() {
+      const tier = getActiveTier();
+      const season = getActiveSeason();
+      const vacation = getActiveVacation();
+      if (state.basisMode === 'season') {
+        return Number((season.avgDailyManwon * vacation.mult).toFixed(1));
+      }
+      return Number(((tier.dailyTarget / 10000) * vacation.mult).toFixed(1));
+    }
+
+    /**
+     * 메뉴 1개당 쿨피스 1개 제공 기준 예상 쿨피스 수량 및 박스 환산:
+     * - 2.5일 예상 매출(원) = 예상 일매출(만원) * 10,000 * 2.5
+     * - 예상 메뉴 주문 수(개) = 2.5일 예상 매출 / 대표 메뉴 단가(16,000원)
+     * - 예상 쿨피스 개수(개) = 예상 메뉴 주문 수 * 1개
+     * - 예상 쿨피스 박스(box) = 예상 쿨피스 개수 / 28개
+     */
+    function getCoolpisMenuCalc() {
+      const projectedDailyManwon = getProjectedDailyManwon();
+      const est25DaysWon = projectedDailyManwon * 10000 * 2.5;
+      const estimatedMenuCount = Math.round(est25DaysWon / COOLPIS_REF_MENU_PRICE);
+      const estimatedCoolpisQty = estimatedMenuCount; // 메뉴 1개당 쿨피스 1개 제공
+      const estimatedBoxes = Number((estimatedCoolpisQty / COOLPIS_PER_BOX).toFixed(1));
+      return {
+        projectedDailyManwon,
+        est25DaysWon,
+        estimatedMenuCount,
+        estimatedCoolpisQty,
+        estimatedBoxes
+      };
+    }
+
+    /**
+     * 발주량 계산 공식:
+     * 1) 예상 소요량(grossNeed) =
+     *    - 쿨피스(P-06)는 메뉴 1개당 쿨피스 1개 제공 기준(2.5일 예상 메뉴 수 / 28개)으로 산출
+     *    - 닭볶음탕 채소류(감자 P-09, 당근 P-10, 양파 P-11, 대파 P-07)는 손질/탈피 손실 및 닭볶음탕 중량 기준을 발주 계산에 반영
+     *    - 그 외 품목은 기본 수요(baseDemand) × 유효 환산 배율(일매출 구간 × 계절 × 입고커버 × 방학보정)
+     * 2) 유효 현재고(validStock) = 입력된 현재고(음수/NaN은 0 처리)
+     * 3) 추천 발주량(recommendedQty) = max(0, ceil(예상 소요량 - 유효 현재고))
+     */
+    function calcRecommendedOrder(item) {
+      const mult = getEffectiveMultiplier();
+      let grossNeed = item.baseDemand * mult;
+      let estimatedOrders = null;
+
+      if (item.code === 'P-06') {
+        const coolpisCalc = getCoolpisMenuCalc();
+        grossNeed = coolpisCalc.estimatedBoxes;
+        estimatedOrders = coolpisCalc.estimatedMenuCount;
+      } else if (item.code === 'T-02' || item.code === 'T-03') {
+        // 넓적이·길죽이 개당 중량 오차 범위 반영 20% 증량
+        grossNeed = item.baseDemand * mult * 1.2;
+      } else if (item.code === 'P-09') {
+        // 피감자 탈피 손실 10% 반영 및 닭볶음탕 150g(50g×3조각) 기준 보정
+        const peelLossFactor = 1 / (1 - 0.10);
+        const dakbokkeumtangKgPerOrder = 0.15; // 50g × 3조각 = 150g
+        const menuCount = getCoolpisMenuCalc().estimatedMenuCount;
+        const dakbokkeumtangShare = 0.12;
+        const estDakOrder = menuCount * dakbokkeumtangShare;
+        const dakPotatoKg = estDakOrder * dakbokkeumtangKgPerOrder * peelLossFactor;
+        grossNeed = Math.max(item.baseDemand * mult * peelLossFactor, dakPotatoKg);
+      } else if (item.code === 'P-10') {
+        // 손질 손실 5% 반영 및 닭볶음탕 90g(30g×3조각) 기준 보정
+        const trimLossFactor = 1 / (1 - 0.05);
+        const dakbokkeumtangKgPerOrder = 0.09; // 30g × 3조각 = 90g
+        const menuCount = getCoolpisMenuCalc().estimatedMenuCount;
+        const dakbokkeumtangShare = 0.12;
+        const estDakOrder = menuCount * dakbokkeumtangShare;
+        const dakCarrotKg = estDakOrder * dakbokkeumtangKgPerOrder * trimLossFactor;
+        grossNeed = Math.max(item.baseDemand * mult * trimLossFactor, dakCarrotKg);
+      } else if (item.code === 'P-11') {
+        // 손질 손실 5% 반영 및 닭볶음탕 60g 기준 보정
+        const trimLossFactor = 1 / (1 - 0.05);
+        const dakbokkeumtangKgPerOrder = 0.06; // 약 60g
+        const menuCount = getCoolpisMenuCalc().estimatedMenuCount;
+        const dakbokkeumtangShare = 0.12;
+        const estDakOrder = menuCount * dakbokkeumtangShare;
+        const dakOnionKg = estDakOrder * dakbokkeumtangKgPerOrder * trimLossFactor;
+        grossNeed = Math.max(item.baseDemand * mult * trimLossFactor, dakOnionKg);
+      } else if (item.code === 'P-07') {
+        // 대파 손질 손실 5% 반영
+        const trimLossFactor = 1 / (1 - 0.05);
+        grossNeed = item.baseDemand * mult * trimLossFactor;
+      } else if (item.perBoxQty) {
+        estimatedOrders = Math.round(grossNeed * item.perBoxQty);
+      }
+
+      const currentStock = parseFloat(state.stockMap[item.code]);
+      const validStock = Number.isFinite(currentStock) && currentStock >= 0 ? currentStock : 0;
+      const netNeed = Math.max(0, grossNeed - validStock);
+      const recommendedQty = Math.ceil(netNeed);
+
+      return {
+        grossNeed: Number(grossNeed.toFixed(1)),
+        validStock,
+        netNeed: Number(netNeed.toFixed(1)),
+        recommendedQty,
+        estimatedOrders
+      };
+    }
+
+    function getFinalOrderQty(item) {
+      const manual = state.manualOrderMap[item.code];
+      if (manual !== null && manual !== undefined && manual !== '') {
+        const parsed = parseInt(manual, 10);
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      }
+      return calcRecommendedOrder(item).recommendedQty;
+    }
+
+    function getFilteredItems() {
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      return ORDER_ITEMS.filter((item) => {
+        const catOk = state.selectedCategory === '전체' || item.category === state.selectedCategory;
+        const searchOk =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.pack.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+    }
+
+    function renderOrderItemCard(item) {
+      const calc = calcRecommendedOrder(item);
+      const finalQty = getFinalOrderQty(item);
+      const isManual = state.manualOrderMap[item.code] !== null && state.manualOrderMap[item.code] !== undefined;
+      const stockVal = state.stockMap[item.code] ?? '';
+
+      return `
+        <div class="ops-card relative overflow-hidden bg-white rounded-2xl p-3.5 sm:p-4 border ${
+          finalQty > 0
+            ? 'border-red-300/90 ring-1 ring-red-500/15 shadow-sm'
+            : 'border-slate-200/85 shadow-2xs'
+        } space-y-2.5" data-code="${item.code}">
+          <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1 ${
+            finalQty > 0 ? 'bg-gradient-to-b from-red-500 to-rose-600' : 'bg-slate-200'
+          }"></span>
+          <div class="flex items-start justify-between gap-3 pl-1.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${
+                  finalQty > 0 ? 'bg-red-50 text-red-700 border border-red-200/70' : 'bg-slate-100 text-slate-700'
+                }">${item.category}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200/70">${item.pack}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 leading-snug">${item.name}</h3>
+            </div>
+            <div class="text-right shrink-0 ${
+              finalQty > 0 ? 'bg-red-50/60 border-red-200/80' : 'bg-slate-50/90 border-slate-200/70'
+            } border rounded-xl px-2.5 py-1.5" data-calc-box="${item.code}">
+              <div class="text-[11px] font-semibold text-slate-500" data-need-text="${item.code}">
+                소요 ${calc.grossNeed}${item.unitLabel}${
+                  calc.estimatedOrders !== null ? ` (약 ${calc.estimatedOrders}주문)` : ''
+                }
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold ${finalQty > 0 ? 'text-red-600' : 'text-slate-400'}" data-rec-text="${item.code}">
+                추천 ${calc.recommendedQty}${item.unitLabel}
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed pl-1.5">${item.note}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 pl-1.5">
+            <div class="bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 transition">
+              <button
+                type="button"
+                data-stock-step="${item.code}"
+                data-delta="-1"
+                class="w-9 h-9 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-base active:scale-95 flex items-center justify-center shadow-2xs transition"
+                aria-label="${item.name} 현재고 감소"
+              >-</button>
+              <div class="text-center leading-tight flex-1">
+                <span class="block text-[10px] font-bold text-slate-500">현재고(${item.unitLabel})</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="decimal"
+                  data-stock-input="${item.code}"
+                  value="${stockVal}"
+                  placeholder="0"
+                  aria-label="${item.name} 현재고"
+                  class="w-16 text-center bg-white border border-slate-200 rounded-md py-0.5 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+                />
+              </div>
+              <button
+                type="button"
+                data-stock-step="${item.code}"
+                data-delta="1"
+                class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-base active:scale-95 flex items-center justify-center shadow-2xs transition"
+                aria-label="${item.name} 현재고 증가"
+              >+</button>
+            </div>
+
+            <div class="bg-red-50/60 border border-red-200/90 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-step-btn="${item.code}"
+                data-delta="-1"
+                class="w-9 h-9 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 font-extrabold text-base active:scale-95 flex items-center justify-center shadow-2xs transition"
+                aria-label="${item.name} 발주 수량 감소"
+              >-</button>
+              <div class="text-center leading-tight flex-1">
+                <div class="flex items-center justify-center gap-1">
+                  <span class="block text-[10px] font-extrabold ${isManual ? 'text-amber-700' : 'text-red-600'}" data-manual-badge="${item.code}">
+                    ${isManual ? '수동 조정됨' : '발주 수량'}
+                  </span>
+                  <button
+                    type="button"
+                    data-auto-reset="${item.code}"
+                    class="${isManual ? '' : 'hidden'} text-[10px] font-bold text-slate-500 hover:text-red-600 underline"
+                    title="추천 발주량으로 복귀"
+                  >자동</button>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-order-input="${item.code}"
+                  value="${finalQty}"
+                  aria-label="${item.name} 발주 수량"
+                  class="w-16 text-center bg-white/90 border border-red-200/70 rounded-md py-0.5 text-sm font-extrabold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30"
+                />
+              </div>
+              <button
+                type="button"
+                data-step-btn="${item.code}"
+                data-delta="1"
+                class="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white font-extrabold text-base active:scale-95 flex items-center justify-center shadow-2xs transition"
+                aria-label="${item.name} 발주 수량 증가"
+              >+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOrderListDomOnly() {
+      const listEl = document.getElementById('orderItemsList');
+      if (!listEl) return;
+      const items = getFilteredItems();
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <p class="text-sm font-bold text-slate-600">검색 조건에 맞는 발주 품목이 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">검색어를 지우거나 다른 카테고리를 선택해 보세요.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${items.map(renderOrderItemCard).join('')}</div>`;
+      }
+      bindOrderItemEvents();
+      updateFooterSummary();
+    }
+
+    function updateFooterSummary() {
+      let count = 0;
+      let totalQty = 0;
+      ORDER_ITEMS.forEach((item) => {
+        const qty = getFinalOrderQty(item);
+        if (qty > 0) {
+          count += 1;
+          totalQty += qty;
+        }
+      });
+      const countEl = document.getElementById('footerItemCount');
+      const totalEl = document.getElementById('footerTotalQty');
+      const badgeEl = document.getElementById('footerTierBadge');
+      if (countEl) countEl.textContent = String(count);
+      if (totalEl) totalEl.textContent = String(totalQty);
+      if (badgeEl) {
+        const tier = getActiveTier();
+        const season = getActiveSeason();
+        const coverage = getActiveCoverage();
+        const vacation = getActiveVacation();
+        const basisLabel = state.basisMode === 'season' ? season.label : tier.label;
+        badgeEl.textContent = `${basisLabel} · ${coverage.label.split('(')[0]} · ${vacation.label.split('(')[0]} (${getEffectiveMultiplier()}x)`;
+      }
+    }
+
+    function renderOrderTab(container) {
+      const categories = ['전체', '떡·면·사리', '육류·토핑·튀김', '분말·소스·엽당', '신선·포장·용기'];
+      const activeTier = getActiveTier();
+      const activeSeason = getActiveSeason();
+      const activeCoverage = getActiveCoverage();
+      const activeVacation = getActiveVacation();
+      const isSeasonMode = state.basisMode !== 'amount';
+      const mult = getEffectiveMultiplier();
+      const projectedDailyManwon = getProjectedDailyManwon();
+      const est25DaysManwon = Math.round(projectedDailyManwon * 2.5);
+
+      container.innerHTML = `
+        <!-- 계절 및 일매출 구간 설정 (계절 선택 최상단 배치 + 계절/금액 기준 선택) -->
+        <section class="ops-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-red-600"></span>
+              <div>
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-800">계절 · 일매출 구간 설정</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  계산식: <span class="font-bold text-slate-700">올림(기본소요 × ${isSeasonMode ? '계절' : '금액구간'}·입고커버·방학배율 - 현재고)</span>
+                </p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-red-700 bg-gradient-to-r from-red-50 to-amber-50/70 border border-red-200/80 px-3 py-1.5 rounded-xl shadow-2xs">
+              유효배율 ${mult}x · 예상일매출 약 ${projectedDailyManwon.toLocaleString()}만 (2.5일 약 ${est25DaysManwon.toLocaleString()}만)
+            </span>
+          </div>
+
+          <!-- 기준 선택 토글: 계절 기준 vs 금액 기준 -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <button
+              type="button"
+              data-basis-btn="season"
+              class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${
+                isSeasonMode
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }"
+            >
+              계절 기준으로 계산
+            </button>
+            <button
+              type="button"
+              data-basis-btn="amount"
+              class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${
+                !isSeasonMode
+                  ? 'bg-red-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }"
+            >
+              금액 기준으로 계산
+            </button>
+          </div>
+
+          <!-- 1) 계절 선택 (최상단 배치) -->
+          <div class="space-y-1.5 ${isSeasonMode ? '' : 'opacity-60'}">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 px-0.5">
+              <span>계절 선택</span>
+              <span>${isSeasonMode ? '현재 적용 중' : '금액 기준 선택 시 미적용'}</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${SEASONS.map((s) => {
+                const active = s.id === state.selectedSeason;
+                const [seasonName, seasonMonths] = s.label.split(' ');
+                return `
+                  <button
+                    type="button"
+                    data-season-btn="${s.id}"
+                    class="py-2 px-1 sm:px-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight ${
+                      active
+                        ? isSeasonMode
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-slate-700 text-white border-slate-700'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <span aria-hidden="true" class="text-sm leading-none">${s.icon}</span>
+                      <span>${seasonName}</span>
+                    </span>
+                    <span class="text-[10px] sm:text-xs font-semibold ${active ? 'text-slate-200' : 'text-slate-400'}">${seasonMonths || ''}</span><span class="hidden"> · ${s.avgDailyManwon}만</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 2) 금액 기준 일매출 구간 선택 -->
+          <div class="space-y-1.5 ${!isSeasonMode ? '' : 'opacity-60'}">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 px-0.5">
+              <span>일매출 금액 구간 선택</span>
+              <span>${!isSeasonMode ? '현재 적용 중' : '계절 기준 선택 시 미적용'}</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${SALES_TIERS.map((t) => {
+                const active = t.id === state.selectedTier;
+                return `
+                  <button
+                    type="button"
+                    data-tier-btn="${t.id}"
+                    class="py-2.5 px-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+                      active
+                        ? !isSeasonMode
+                          ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                          : 'bg-red-500/80 text-white border-red-500/80'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }"
+                  >
+                    ${t.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 토요일 입고 등 커버 구간 보정 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
+            ${COVERAGE_MODES.map((c) => {
+              const active = c.id === state.selectedCoverage;
+              return `
+                <button
+                  type="button"
+                  data-coverage-btn="${c.id}"
+                  class="py-2 px-3 rounded-xl text-xs font-extrabold border text-left transition flex items-center justify-between gap-2 ${
+                    active
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }"
+                >
+                  <span>${c.label}</span>
+                  <span class="text-[11px] font-semibold ${active ? 'text-amber-50' : 'text-slate-400'}">${c.desc}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 초중고 방학 기간 보정 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${VACATION_MODES.map((v) => {
+              const active = v.id === state.selectedVacation;
+              return `
+                <button
+                  type="button"
+                  data-vacation-btn="${v.id}"
+                  class="py-2 px-3 rounded-xl text-xs font-extrabold border text-left transition flex items-center justify-between gap-2 ${
+                    active
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }"
+                >
+                  <span>${v.label}</span>
+                  <span class="text-[11px] font-semibold ${active ? 'text-emerald-50' : 'text-slate-400'}">${v.desc}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="hidden flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 text-[11px] text-slate-600 flex-wrap">
+            <span>${activeTier.desc} · <strong>${activeSeason.label}</strong> · <strong>${activeCoverage.desc}</strong> · <strong>${activeVacation.label}</strong> · 쿨피스(28개/박스, 메뉴 1개당 1개 제공)·단무지 주문별 1개 제공 기준</span>
+            <span class="font-bold text-slate-700">총 ${ORDER_ITEMS.length}개 품목</span>
+          </div>
+
+          <!-- 메뉴판 가격 및 메뉴 1개당 쿨피스 1개 제공 산출 기준 -->
+          <div class="hidden bg-rose-50/60 border border-rose-200/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-rose-900">메뉴판 가격 기준 · 메뉴 1개당 쿨피스 1개 제공(28개/박스)</span>
+              <span class="text-[11px] font-extrabold text-rose-700">
+                2.5일 예상 약 ${getCoolpisMenuCalc().estimatedMenuCount}메뉴 → 쿨피스 ${getCoolpisMenuCalc().estimatedCoolpisQty}개 (약 ${getCoolpisMenuCalc().estimatedBoxes}박스)
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-700">
+              ${MENU_PRICES.map(
+                (m) => `
+                <span class="bg-white border border-rose-200/70 rounded-lg px-2 py-1 font-semibold" title="${m.note}">
+                  <strong class="text-slate-900">${m.name}</strong> ${m.price.toLocaleString()}원
+                </span>
+              `
+              ).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- 검색 및 카테고리 -->
+        <section class="ops-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="relative">
+            <input
+              id="searchItemInput"
+              type="text"
+              value="${state.searchQuery}"
+              placeholder="품목명 또는 규격 검색 (예: 착한맛분말, 더착한맛분말, 마라로제, 엽당)"
+              aria-label="발주 품목 검색"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-9 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="검색어 지우기"
+              class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold flex items-center justify-center transition"
+            >×</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${categories.map((cat) => {
+              const active = state.selectedCategory === cat;
+              return `
+                <button
+                  type="button"
+                  data-cat-btn="${cat}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 transition ${
+                    active ? 'bg-red-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }"
+                >
+                  ${cat}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 품목 리스트 -->
+        <section id="orderItemsList" class="space-y-2.5"></section>
+      `;
+
+      updateOrderListDomOnly();
+      bindOrderTabEvents();
+    }
+
+    function renderRecipeTab(container) {
+      const currentRecipe = RECIPES.find((r) => r.id === state.selectedRecipeId) || RECIPES[0];
+      const selectedTaste = state.selectedTasteByRecipe[currentRecipe.id] || currentRecipe.supportedTastes[0];
+      const selectedLine = state.selectedLineByRecipe?.[currentRecipe.id] || 'tteok';
+      const quantities =
+        typeof currentRecipe.getQuantities === 'function' ? currentRecipe.getQuantities(selectedTaste, selectedLine) : [];
+
+      container.innerHTML = `
+        <section class="ops-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-red-600"></span>
+            <h2 class="text-xs sm:text-sm font-extrabold text-slate-800">메뉴 선택 (${RECIPES.length}종)</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${RECIPES.map((r) => {
+              const active = r.id === currentRecipe.id;
+              return `
+                <button
+                  type="button"
+                  data-recipe-select="${r.id}"
+                  class="px-3 py-2 rounded-xl text-xs font-extrabold border transition ${
+                    active
+                      ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }"
+                >
+                  ${r.name}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="ops-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-red-50 text-red-600 border border-red-100">${currentRecipe.badge}</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${currentRecipe.name}</h3>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${currentRecipe.summary}</p>
+
+          ${
+            currentRecipe.hasLineSelector
+              ? `
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">메뉴 구분 선택</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${SUB_LINE_OPTIONS.map((opt) => {
+                  const isLineActive = selectedLine === opt.id;
+                  return `
+                    <button
+                      type="button"
+                      data-line-btn="${opt.id}"
+                      class="py-2 px-2 rounded-xl text-xs font-extrabold border transition ${
+                        isLineActive
+                          ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }"
+                    >
+                      ${opt.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+              : ''
+          }
+
+          <!-- 맛 선택 버튼 (미지원 맛은 disabled) -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-700">
+              맛 선택 <span class="text-[11px] font-normal text-slate-400">(미지원 맛 비활성)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${ALL_TASTES.map((taste) => {
+                const supported = currentRecipe.supportedTastes.includes(taste);
+                const isSelected = supported && selectedTaste === taste;
+                if (!supported) {
+                  return `
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      class="py-2.5 px-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-300 border border-slate-200/70 cursor-not-allowed line-through"
+                    >
+                      ${taste}
+                    </button>
+                  `;
+                }
+                return `
+                  <button
+                    type="button"
+                    data-taste-btn="${taste}"
+                    class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+                      isSelected
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }"
+                  >
+                    ${taste}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-amber-50/90 border border-amber-200/90 rounded-xl p-3 text-xs font-semibold text-amber-950">
+            선택된 적용 맛: <span class="font-extrabold text-amber-800">${selectedTaste}</span> · 조리 전/후 주문서 2회 확인 및 정량 계량 준수
+          </div>
+
+          <!-- 물량 및 재료 투입량 -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800">물량 및 재료 투입량 기준</span>
+              <span class="text-[11px] font-bold text-red-600">${selectedTaste} 적용</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${quantities
+                .map(
+                  (q) => `
+                <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2">
+                  <div class="text-[11px] font-bold text-slate-500">${q.part}</div>
+                  <div class="text-xs font-extrabold text-slate-900 mt-0.5">${q.amount}</div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- 조리 핵심 체크포인트 -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-slate-800">조리 핵심 체크포인트</div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              ${(currentRecipe.checkpoints || [])
+                .map(
+                  (cp) => `
+                <li class="flex items-start gap-2">
+                  <span class="text-red-600 font-extrabold leading-snug">•</span>
+                  <span class="leading-relaxed">${cp}</span>
+                </li>
+              `
+                )
+                .join('')}
+            </ul>
+          </div>
+
+          <!-- 단계별 상세 조리 절차 -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-800">단계별 상세 조리 절차</div>
+            <ol class="space-y-2 text-xs sm:text-sm text-slate-700">
+              ${currentRecipe.steps
+                .map(
+                  (step, idx) => `
+                <li class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                  <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                  <span class="leading-relaxed">${step}</span>
+                </li>
+              `
+                )
+                .join('')}
+            </ol>
+          </div>
+
+          <!-- 메뉴별 토핑 추가 매뉴얼 요약 -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-800">메뉴별 토핑 추가 매뉴얼 요약</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${TOPPING_QUANTITIES_REF}</p>
+            <div class="space-y-1.5">
+              ${TOPPING_MANUAL_SUMMARY.map(
+                (t) => `
+                <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2 text-xs space-y-0.5">
+                  <div class="font-extrabold text-slate-900">${t.menu}</div>
+                  <div class="text-slate-700">${t.cookRequired}</div>
+                  <div class="text-slate-500">${t.extraAllowed}</div>
+                </div>
+              `
+              ).join('')}
+            </div>
+          </div>
+
+          <!-- 참고 유튜브 링크 -->
+          ${
+            currentRecipe.youtubeUrl
+              ? `
+            <div class="pt-1">
+              <a
+                href="${currentRecipe.youtubeUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 transition"
+              >
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-rose-600">유튜브 조리 참고 영상</div>
+                  <div class="text-xs sm:text-sm font-extrabold truncate">${currentRecipe.youtubeTitle || '유튜브에서 영상 보기'}</div>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 text-white shrink-0">바로가기</span>
+              </a>
+            </div>
+          `
+              : ''
+          }
+        </section>
+      `;
+
+      bindRecipeTabEvents();
+    }
+
+    function renderRulesTab(container) {
+      container.innerHTML = `
+        <section class="ops-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+          <div class="border-b border-slate-100 pb-3 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-red-50 text-red-600 border border-red-100">구월점 매장 운영 내규 · 별첨 1</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">직원 내규 준수 핵심 항목</h2>
+              <p class="text-xs text-slate-500 mt-0.5">동대문엽기떡볶이 구월점 근무자 공통 준수 기준입니다.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${GUWOL_RULES_ANNEX1.map(
+              (item) => `
+              <div class="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-slate-50 to-white p-3.5 sm:p-4 pl-4 space-y-1.5">
+                <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1 bg-red-600/80"></span>
+                <h3 class="text-sm font-extrabold text-slate-900">${item.no}</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.content}</p>
+              </div>
+            `
+            ).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActiveTab() {
+      const tabOrder = document.getElementById('tabBtnOrder');
+      const tabRecipe = document.getElementById('tabBtnRecipe');
+      const tabRules = document.getElementById('tabBtnRules');
+      const footer = document.getElementById('orderFooter');
+      const main = document.getElementById('mainContent');
+
+      const setTabStyle = (btn, active) => {
+        if (!btn) return;
+        btn.className = active
+          ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-red-700 shadow-sm'
+          : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-red-100 hover:bg-white/10';
+      };
+
+      setTabStyle(tabOrder, state.activeTab === 'order');
+      setTabStyle(tabRecipe, state.activeTab === 'recipe');
+      setTabStyle(tabRules, state.activeTab === 'rules');
+
+      if (footer) {
+        footer.classList.toggle('hidden', state.activeTab !== 'order');
+      }
+
+      if (!main) return;
+      if (state.activeTab === 'order') {
+        renderOrderTab(main);
+      } else if (state.activeTab === 'recipe') {
+        renderRecipeTab(main);
+      } else {
+        renderRulesTab(main);
+      }
+      updateFooterSummary();
+    }
+
+    function bindOrderItemEvents() {
+      const applyStockChange = (code, nextRawValue, inputEl) => {
+        const item = ORDER_ITEMS.find((it) => it.code === code);
+        if (!item) return;
+        const trimmed = String(nextRawValue ?? '').trim();
+        if (trimmed === '') {
+          state.stockMap[code] = '';
+          if (inputEl) inputEl.value = '';
+        } else {
+          const parsed = Number(trimmed);
+          const safeVal = Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 10) / 10 : 0;
+          state.stockMap[code] = String(safeVal);
+          if (inputEl) inputEl.value = String(safeVal);
+        }
+        saveState();
+
+        const calc = calcRecommendedOrder(item);
+        const isManual = state.manualOrderMap[code] !== null && state.manualOrderMap[code] !== undefined;
+        if (!isManual) {
+          const orderInput = document.querySelector(`[data-order-input="${code}"]`);
+          if (orderInput) orderInput.value = String(calc.recommendedQty);
+        }
+        const nextFinal = isManual ? getFinalOrderQty(item) : calc.recommendedQty;
+        const needEl = document.querySelector(`[data-need-text="${code}"]`);
+        if (needEl) {
+          needEl.textContent = `소요 ${calc.grossNeed}${item.unitLabel}${
+            calc.estimatedOrders !== null ? ` (약 ${calc.estimatedOrders}주문)` : ''
+          }`;
+        }
+        const recEl = document.querySelector(`[data-rec-text="${code}"]`);
+        if (recEl) {
+          recEl.textContent = `추천 ${calc.recommendedQty}${item.unitLabel}`;
+          recEl.className = `text-xs sm:text-sm font-extrabold ${nextFinal > 0 ? 'text-red-600' : 'text-slate-400'}`;
+        }
+        updateFooterSummary();
+      };
+
+      document.querySelectorAll('[data-stock-input]').forEach((input) => {
+        const handleStockEvt = (e) => {
+          const code = e.target.getAttribute('data-stock-input');
+          applyStockChange(code, e.target.value, e.target);
+        };
+        input.addEventListener('input', handleStockEvt);
+        input.addEventListener('change', handleStockEvt);
+      });
+
+      document.querySelectorAll('[data-stock-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-stock-step');
+          const delta = parseFloat(btn.getAttribute('data-delta')) || 0;
+          const currentNum = parseFloat(state.stockMap[code]);
+          const base = Number.isFinite(currentNum) && currentNum >= 0 ? currentNum : 0;
+          const next = Math.max(0, Math.round((base + delta) * 10) / 10);
+          const inputEl = document.querySelector(`[data-stock-input="${code}"]`);
+          applyStockChange(code, next, inputEl);
+        });
+      });
+
+      document.querySelectorAll('[data-order-input]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const code = e.target.getAttribute('data-order-input');
+          const raw = e.target.value;
+          if (raw === '') {
+            state.manualOrderMap[code] = 0;
+          } else {
+            const num = Math.max(0, parseInt(raw, 10) || 0);
+            state.manualOrderMap[code] = num;
+          }
+          saveState();
+          const badge = document.querySelector(`[data-manual-badge="${code}"]`);
+          if (badge) {
+            badge.textContent = '수동 조정됨';
+            badge.className = 'block text-[10px] font-extrabold text-amber-700';
+          }
+          const autoBtn = document.querySelector(`[data-auto-reset="${code}"]`);
+          if (autoBtn) autoBtn.classList.remove('hidden');
+          const item = ORDER_ITEMS.find((it) => it.code === code);
+          const recEl = document.querySelector(`[data-rec-text="${code}"]`);
+          if (item && recEl) {
+            const qtyNow = getFinalOrderQty(item);
+            recEl.className = `text-xs sm:text-sm font-extrabold ${qtyNow > 0 ? 'text-red-600' : 'text-slate-400'}`;
+          }
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-auto-reset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-auto-reset');
+          const item = ORDER_ITEMS.find((it) => it.code === code);
+          if (!item) return;
+          state.manualOrderMap[code] = null;
+          saveState();
+          const recQty = calcRecommendedOrder(item).recommendedQty;
+          const orderInput = document.querySelector(`[data-order-input="${code}"]`);
+          if (orderInput) orderInput.value = String(recQty);
+          const badge = document.querySelector(`[data-manual-badge="${code}"]`);
+          if (badge) {
+            badge.textContent = '발주 수량';
+            badge.className = 'block text-[10px] font-extrabold text-red-600';
+          }
+          btn.classList.add('hidden');
+          const recEl = document.querySelector(`[data-rec-text="${code}"]`);
+          if (recEl) {
+            recEl.className = `text-xs sm:text-sm font-extrabold ${recQty > 0 ? 'text-red-600' : 'text-slate-400'}`;
+          }
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-step-btn');
+          const delta = parseInt(btn.getAttribute('data-delta'), 10) || 0;
+          const item = ORDER_ITEMS.find((it) => it.code === code);
+          if (!item) return;
+          const current = getFinalOrderQty(item);
+          const next = Math.max(0, current + delta);
+          state.manualOrderMap[code] = next;
+          saveState();
+          const orderInput = document.querySelector(`[data-order-input="${code}"]`);
+          if (orderInput) orderInput.value = String(next);
+          const badge = document.querySelector(`[data-manual-badge="${code}"]`);
+          if (badge) {
+            badge.textContent = '수동 조정됨';
+            badge.className = 'block text-[10px] font-extrabold text-amber-700';
+          }
+          const autoBtn = document.querySelector(`[data-auto-reset="${code}"]`);
+          if (autoBtn) autoBtn.classList.remove('hidden');
+          const recEl = document.querySelector(`[data-rec-text="${code}"]`);
+          if (recEl) {
+            recEl.className = `text-xs sm:text-sm font-extrabold ${next > 0 ? 'text-red-600' : 'text-slate-400'}`;
+          }
+          updateFooterSummary();
+        });
+      });
+    }
+
+    function bindOrderTabEvents() {
+      document.querySelectorAll('[data-basis-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.basisMode = btn.getAttribute('data-basis-btn');
+          ORDER_ITEMS.forEach((it) => {
+            state.manualOrderMap[it.code] = null;
+          });
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-tier-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.basisMode = 'amount';
+          state.selectedTier = btn.getAttribute('data-tier-btn');
+          // 일매출 구간 변경 시 수동 입력값은 초기화하여 구간별 추천값 즉시 반영
+          ORDER_ITEMS.forEach((it) => {
+            state.manualOrderMap[it.code] = null;
+          });
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-season-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.basisMode = 'season';
+          state.selectedSeason = btn.getAttribute('data-season-btn');
+          ORDER_ITEMS.forEach((it) => {
+            state.manualOrderMap[it.code] = null;
+          });
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-coverage-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCoverage = btn.getAttribute('data-coverage-btn');
+          ORDER_ITEMS.forEach((it) => {
+            state.manualOrderMap[it.code] = null;
+          });
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-vacation-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedVacation = btn.getAttribute('data-vacation-btn');
+          ORDER_ITEMS.forEach((it) => {
+            state.manualOrderMap[it.code] = null;
+          });
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+
+      const searchInput = document.getElementById('searchItemInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          saveState();
+          if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+          }
+          updateOrderListDomOnly();
+        });
+      }
+      if (clearSearchBtn && searchInput) {
+        clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          saveState();
+          updateOrderListDomOnly();
+          searchInput.focus();
+        });
+      }
+
+      document.querySelectorAll('[data-cat-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.getAttribute('data-cat-btn');
+          saveState();
+          renderOrderTab(document.getElementById('mainContent'));
+          updateFooterSummary();
+        });
+      });
+    }
+
+    function bindRecipeTabEvents() {
+      document.querySelectorAll('[data-recipe-select]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const recipeId = btn.getAttribute('data-recipe-select');
+          state.selectedRecipeId = recipeId;
+          const recipe = RECIPES.find((r) => r.id === recipeId);
+          if (recipe && !recipe.supportedTastes.includes(state.selectedTasteByRecipe[recipeId])) {
+            state.selectedTasteByRecipe[recipeId] = recipe.supportedTastes[0];
+          }
+          saveState();
+          renderRecipeTab(document.getElementById('mainContent'));
+        });
+      });
+
+      document.querySelectorAll('[data-line-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lineId = btn.getAttribute('data-line-btn');
+          state.selectedLineByRecipe = state.selectedLineByRecipe || {};
+          state.selectedLineByRecipe[state.selectedRecipeId] = lineId;
+          saveState();
+          renderRecipeTab(document.getElementById('mainContent'));
+        });
+      });
+
+      document.querySelectorAll('[data-taste-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const taste = btn.getAttribute('data-taste-btn');
+          state.selectedTasteByRecipe[state.selectedRecipeId] = taste;
+          saveState();
+          renderRecipeTab(document.getElementById('mainContent'));
+        });
+      });
+    }
+
+    function buildOrderText() {
+      const tier = getActiveTier();
+      const season = getActiveSeason();
+      const coverage = getActiveCoverage();
+      const vacation = getActiveVacation();
+      const basisLabel = state.basisMode === 'season' ? `${season.label}(계절기준)` : `${tier.label}(금액기준)`;
+      const lines = [
+        `[동대문엽기떡볶이 구월점 발주서]`,
+        `기준: ${basisLabel} · ${coverage.label} · ${vacation.label} (배율 ${getEffectiveMultiplier()}x)`,
+        `------------------------------------`
+      ];
+      let hasAny = false;
+      ORDER_ITEMS.forEach((item) => {
+        const qty = getFinalOrderQty(item);
+        if (qty > 0) {
+          hasAny = true;
+          lines.push(`- ${item.name} (${item.pack}): ${qty}${item.unitLabel}`);
+        }
+      });
+      if (!hasAny) {
+        lines.push(`(발주 수량이 0입니다. 수량을 입력해 주세요.)`);
+      }
+      return lines.join('\n');
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(temp);
+      if (ok) {
+        showToast('발주서가 클립보드에 복사되었습니다.');
+      } else {
+        showToast('복사 권한을 확인해 주세요.');
+      }
+    }
+
+    function openOrderModal() {
+      const modal = document.getElementById('orderModal');
+      const body = document.getElementById('modalBody');
+      const sub = document.getElementById('modalSubtitle');
+      if (!modal || !body || !sub) return;
+
+      const tier = getActiveTier();
+      const season = getActiveSeason();
+      const coverage = getActiveCoverage();
+      const vacation = getActiveVacation();
+      const basisLabel = state.basisMode === 'season' ? `${season.label}(계절기준)` : `${tier.label}(금액기준)`;
+      sub.textContent = `${basisLabel} · ${coverage.label} · ${vacation.label} · 환산 ${getEffectiveMultiplier()}x`;
+      const ordered = ORDER_ITEMS.map((it) => ({ item: it, qty: getFinalOrderQty(it) })).filter((x) => x.qty > 0);
+      if (ordered.length === 0) {
+        body.innerHTML = `<p class="text-center text-slate-500 py-8">현재 발주 수량이 입력된 품목이 없습니다.</p>`;
+      } else {
+        body.innerHTML = ordered
+          .map(
+            ({ item, qty }) => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <div>
+              <div class="font-extrabold text-slate-900">${item.name}</div>
+              <div class="text-xs text-slate-500">${item.pack}</div>
+            </div>
+            <div class="font-extrabold text-red-600">${qty}${item.unitLabel}</div>
+          </div>
+        `
+          )
+          .join('');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function bindGlobalEvents() {
+      document.getElementById('tabBtnOrder')?.addEventListener('click', () => {
+        state.activeTab = 'order';
+        saveState();
+        renderActiveTab();
+      });
+
+      document.getElementById('tabBtnRecipe')?.addEventListener('click', () => {
+        state.activeTab = 'recipe';
+        saveState();
+        renderActiveTab();
+      });
+
+      document.getElementById('tabBtnRules')?.addEventListener('click', () => {
+        state.activeTab = 'rules';
+        saveState();
+        renderActiveTab();
+      });
+
+      document.getElementById('resetAllBtn')?.addEventListener('click', () => {
+        state = getDefaultState();
+        saveState();
+        renderActiveTab();
+        showToast('모든 입력값이 초기화되었습니다.');
+      });
+
+      document.getElementById('copyOrderBtn')?.addEventListener('click', () => {
+        copyTextToClipboard(buildOrderText());
+      });
+
+      document.getElementById('modalCopyBtn')?.addEventListener('click', () => {
+        copyTextToClipboard(buildOrderText());
+      });
+
+      document.getElementById('openOrderSheetBtn')?.addEventListener('click', openOrderModal);
+
+      document.getElementById('closeOrderModalBtn')?.addEventListener('click', () => {
+        document.getElementById('orderModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('orderModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'orderModal') {
+          e.currentTarget.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('orderModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindGlobalEvents();
+      renderActiveTab();
+    });
+  </script>
+</body>
+</html>
